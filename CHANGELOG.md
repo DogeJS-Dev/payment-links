@@ -1,0 +1,36 @@
+# Changelog
+
+Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
+
+## 0.2.0 (2026-11-28)
+
+### Added
+- Pay pages (`/p/`) and tip pages (`/t/`) for a main network link without its own server now check with the free public service (BlockCypher, cross-checked with Blockchair) **by default**, before trying community servers: payment detection and the goal bar are read-only and low stakes, and the link already carries the address the visitor came to see. One line says so: "Using the free public service (BlockCypher). The service sees the addresses you look up." with a one-tap "Stop checking" (remembered in this browser; "Turn it on" brings it back).
+- Through the free service the pay button polls every 45 seconds and the tip page re-reads every 2 minutes (50 transactions, one request), inside its hourly allowance. When it runs out the page says "Paused to stay within the free service's limits. Resumes at ...".
+- The builders say what happens without a server of your own.
+- BlockCypher is mainnet only, keyless and called from the browser, so its free limits (100 requests an hour, 1000 a day) apply to the visitor's connection; the count is kept in `localStorage` and shared by every DogeJS page of the site. Every answer is checked by `@dogejs/backends` 0.3.0 (address, scripts, hash of every transaction), but confirmations are as the service reports them.
+- `@dogejs/backends` pinned to 0.3.0. Tests 41 -> 45. Bundles: `p.js` 107,536 -> 144,576 bytes, `t.js` 103,804 -> 141,069 (the public-service client); `link.js` and `tip.js` unchanged in substance.
+
+## 0.1.0 (2026-11-27)
+
+First version: payment links and tip jars (`/link/`, `/p/`, `/tip/`, `/t/` on dogejs.com). Four browser bundles: `link.js`, `p.js`, `tip.js`, `t.js`.
+
+### Added
+- Link format: `1.<base64url(JSON array in UTF-8 plus CRC-32)>`, kept after `#` so it is never sent to a server. Checks on read: version, address and network match, amount bounds (0.01 to 1e9 DOGE, fiat above 0 up to 1e8), length limits counted in code points, canonical server URL, colour palette, a single-letter initial (no emoji). Text is stripped of control, bidirectional and zero-width characters and of `<` and `>`. The CRC catches cut or garbled links; it is not a signature, so the sender's name is shown as not verified and the address is always shown in full.
+- Payment link builder (`/link/`) with a "My links" list; hosted checkout (`/p/`, not indexed) with a receipt.
+- Tip jar builder (`/tip/`) with a printable poster; hosted tip page (`/t/`, not indexed) with a goal bar and recent tips when a server is available.
+- Fiat amounts through CoinGecko, in `bigint` with half-up rounding, fixed when the page opens, with "Update price"; a rate failure shows a retry instead of a widget.
+- Payment detection: probes the link's own server or the community server (5 seconds, network checked). Without a server the page says the sender will see the payment in their wallet and offers an unchecked "I have paid: show my receipt". Wallet events `doge-pay:sent`, `detected` and `confirmed` supply the transaction id for the receipt.
+- Works from memory when browser storage is blocked, and says so. Secrets pasted into address fields are cleared.
+- Demo mode with simulated data labelled "Demo".
+- Tests: 41 (`test/links.test.ts`).
+
+### Changed (polish round, same day)
+- Shared helpers (`shared/`) replace per-package copies; `copyWithFlash` turns the button green only when the copy worked, otherwise it says "Press Ctrl+C to copy".
+- "Name not verified" chip on the checkout page and receipt, "Not verified" on the tip page; one "Demo" pill; one set of notices (`apps.css`); the print poster rule now targets `.ap-wrap`; a stray `</details>` was removed from the tip page.
+- Bundle sizes (bytes): `link.js` 115,722 to 115,811; `p.js` 106,958 to 107,536; `tip.js` 116,529 to 116,571; `t.js` 103,534 to 103,804.
+- `THIRD_PARTY_LICENSES` added.
+
+### Known limits
+- Never run against a real server (community servers did not answer), and no real wallet payment was made through it.
+- Printing was checked as a PDF only. Not tested in Safari or Firefox, and Web Share was not tried.
