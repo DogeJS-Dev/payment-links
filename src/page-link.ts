@@ -1,8 +1,8 @@
 // /link/ : the payment link and invoice builder.
 import { type Network } from './address.js';
-import { bindAddress, bindOutput, isoInDays, setState, setSteps, SITE } from './common.js';
+import { bindAddress, bindOutput, bindAdvanced, isoInDays, serverNote, setState, SITE } from './common.js';
 import { cleanLinkText, encodePayLink, MAX_FRAGMENT, type Amount, type PayLink } from './codec.js';
-import { byId, clear, copyWithFlash, el } from './dom.js';
+import { byId, clear, copyWithFlash, el, wireDialog } from './dom.js';
 import { FIAT, formatDoge, formatFiat, isFiat, parseDogeAmount, parseFiatAmount } from './money.js';
 import { validateServerUrl } from './server.js';
 import { DEMO_ADDRESS } from './source.js';
@@ -26,8 +26,11 @@ const f = {
   server: byId<HTMLInputElement>('server'),
   serverState: byId('server-state'),
 };
-const progress = byId('ap-progress');
-const steps = [byId('step-2'), byId('step-3')];
+const result = byId('result');
+const createBtn = byId<HTMLButtonElement>('create');
+const adv = bindAdvanced();
+const mine = wireDialog(byId<HTMLDialogElement>('mine-modal'), [byId('mine-open')]);
+let shown = false;
 
 let address = '';
 let network: Network | null = null;
@@ -85,11 +88,13 @@ function rebuild(): void {
       server = c.url;
       setState(f.serverState, 'The payer\'s page will check for payments here.', 'ok');
     } else setState(f.serverState, c.reason, 'bad');
-  } else setState(f.serverState, 'Optional. Without one, the payer\'s page checks for the payment with the free public service (BlockCypher) on the main network. On the test network the payer\'s wallet shows it.');
+  } else setState(f.serverState, network === 'testnet' ? 'Live checking on the test network needs your own server. Without one, the payer sees the payment in their wallet.' : 'Optional. Without one, a free public service checks for the payment.');
   if (!ok || 'error' in a) {
     current = null;
     out.set(null, '', '', '');
-    setSteps(progress, steps, ok, [ok, false, false]);
+    createBtn.disabled = true;
+    result.hidden = true;
+    shown = false;
     return;
   }
   const link: PayLink = {
@@ -112,8 +117,9 @@ function rebuild(): void {
   const url = `${SITE}/p/#${fragment}`;
   current = { link, fragment, url };
   out.set(url, `../p/#${fragment}`, 'Payment request', link.note ? `Payment request: ${link.note}` : 'Payment request');
-  setSteps(progress, steps, true, [true, touched, used]);
-  byId('mainnet-note').hidden = network !== 'mainnet';
+  createBtn.disabled = false;
+  result.hidden = !shown;
+  serverNote(network as Network, !!server, adv.open);
 }
 
 function keep(): void {
@@ -122,7 +128,6 @@ function keep(): void {
   const item: SavedLink = { id: newId(), kind: 'p', title: summary(current.link), fragment: current.fragment, created: Date.now() };
   const kept = store.add(item);
   renderMine();
-  setSteps(progress, steps, true, [true, touched, used]);
   byId('keep-note').textContent = kept ? 'Saved in My links, on this device only.' : 'This browser would not keep it, so the list lasts until you close the page. Your link still works.';
 }
 
@@ -159,6 +164,13 @@ bindAddress(f.addr, f.addrState, (a, n) => {
 for (const e of [f.amount, f.note, f.invoice, f.name, f.due, f.server]) e.addEventListener('input', () => ((touched = true), rebuild()));
 f.currency.addEventListener('change', () => ((touched = true), rebuild()));
 f.due.addEventListener('change', () => ((touched = true), rebuild()));
+createBtn.addEventListener('click', () => {
+  if (!current) return;
+  shown = true;
+  result.hidden = false;
+  result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+void mine;
 for (const c of FIAT) f.currency.append(el('option', { value: c }, c));
 
 /* Demo: a testnet example */
@@ -170,11 +182,16 @@ byId('demo').addEventListener('click', () => {
   f.invoice.value = 'INV-001';
   f.name.value = "Sam's Bakery";
   f.due.value = isoInDays(14);
+  shown = false;
   f.addr.dispatchEvent(new Event('input'));
   touched = true;
   rebuild();
-  byId('step-3').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  shown = true;
+  rebuild();
+  result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 
 renderMine();
 rebuild();
+void touched;
+void used;

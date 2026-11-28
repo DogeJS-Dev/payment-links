@@ -1,8 +1,8 @@
 // /tip/ : the tip jar and donation page builder.
 import { type Network } from './address.js';
-import { bindAddress, bindOutput, setState, setSteps, SITE } from './common.js';
+import { bindAddress, bindOutput, bindAdvanced, serverNote, setState, SITE } from './common.js';
 import { cleanLinkText, encodeTipPage, isInitial, MAX_FRAGMENT, MAX_GOAL_KOINU, TIP_COLORS, type TipColor, type TipPage } from './codec.js';
-import { byId, clear, copyWithFlash, el, setSvg } from './dom.js';
+import { byId, clear, copyWithFlash, el, setSvg, wireDialog } from './dom.js';
 import { formatDoge, parseDogeAmount } from './money.js';
 import { qrSvg } from './qr.js';
 import { validateServerUrl } from './server.js';
@@ -25,8 +25,11 @@ const f = {
   server: byId<HTMLInputElement>('server'),
   serverState: byId('server-state'),
 };
-const progress = byId('ap-progress');
-const steps = [byId('step-2'), byId('step-3')];
+const result = byId('result');
+const createBtn = byId<HTMLButtonElement>('create');
+const adv = bindAdvanced();
+wireDialog(byId<HTMLDialogElement>('mine-modal'), [byId('mine-open')]);
+let shown = false;
 const COLOR_NAMES: Record<TipColor, string> = { gold: 'Gold', ink: 'Ink', green: 'Green', blue: 'Blue', rose: 'Rose', violet: 'Violet' };
 
 let address = '';
@@ -93,10 +96,11 @@ function rebuild(): void {
   if (!ok) {
     current = null;
     out.set(null, '', '', '');
-    setSteps(progress, steps, false, [false, false, false]);
+    createBtn.disabled = true;
+    result.hidden = true;
+    shown = false;
     return;
   }
-  setSteps(progress, steps, true, [true, touched, used]);
   const chips = readChips();
   let goal: bigint | null = null;
   const g = f.goal.value.trim();
@@ -105,7 +109,7 @@ function rebuild(): void {
     const r = parseDogeAmount(g);
     if (r.ok && r.koinu <= MAX_GOAL_KOINU) {
       goal = r.koinu;
-      setState(f.goalState, `Goal: ${formatDoge(goal)} DOGE. The bar shows when a server is available.`, 'ok');
+      setState(f.goalState, `Goal: ${formatDoge(goal)} DOGE.`, 'ok');
     } else {
       goalBad = true;
       setState(f.goalState, r.ok ? 'That amount is too large.' : r.reason, 'bad');
@@ -119,7 +123,7 @@ function rebuild(): void {
       server = c.url;
       setState(f.serverState, 'Your page will read the amount raised from this server.', 'ok');
     } else setState(f.serverState, c.reason, 'bad');
-  } else setState(f.serverState, 'Optional. Without one, the free public service (BlockCypher) is used on the main network, then community servers. The bar is hidden if none answers.');
+  } else setState(f.serverState, network === 'testnet' ? 'Live checking on the test network needs your own server. Without one, the progress bar stays hidden.' : 'Optional. Without one, a free public service reads the progress bar.');
   const title = cleanLinkText(f.title.value, LIMITS.title);
   if (!initialEdited) f.initial.value = firstInitial(title);
   const ini = f.initial.value.trim();
@@ -129,6 +133,8 @@ function rebuild(): void {
   if (!chips || goalBad || !title) {
     current = null;
     out.set(null, '', '', '');
+    createBtn.disabled = true;
+    result.hidden = true;
     return;
   }
   if (!sinceDay) sinceDay = Math.floor(Date.now() / 86_400_000) * 86_400;
@@ -155,7 +161,9 @@ function rebuild(): void {
   out.set(url, `../t/#${fragment}`, title, `Tip ${title} in DOGE`);
   renderEmbed();
   renderPoster();
-  byId('mainnet-note').hidden = network !== 'mainnet';
+  createBtn.disabled = false;
+  result.hidden = !shown;
+  serverNote(network as Network, !!server, adv.open);
 }
 
 function esc(v: string): string {
@@ -199,7 +207,6 @@ function keep(): void {
   const item: SavedLink = { id: newId(), kind: 't', title: current.page.title, fragment: current.fragment, created: Date.now() };
   const kept = store.add(item);
   renderMine();
-  setSteps(progress, steps, true, [true, touched, used]);
   byId('keep-note').textContent = kept ? 'Saved in My pages, on this device only.' : 'This browser would not keep it, so the list lasts until you close the page. Your link still works.';
 }
 
@@ -244,7 +251,6 @@ byId('copy-embed').addEventListener('click', async (e) => {
   const btn = e.currentTarget as HTMLElement;
   copyWithFlash(btn, byId('embed-code').textContent ?? '');
   used = true;
-  setSteps(progress, steps, !!address, [!!address, touched, used]);
 });
 byId('print-poster').addEventListener('click', () => {
   if (!current) return;
@@ -265,8 +271,19 @@ byId('demo').addEventListener('click', () => {
   initialEdited = false;
   f.addr.dispatchEvent(new Event('input'));
   pickColor('green', false);
-  byId('step-3').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  shown = true;
+  rebuild();
+  result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+});
+
+createBtn.addEventListener('click', () => {
+  if (!current) return;
+  shown = true;
+  result.hidden = false;
+  result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 
 renderMine();
 rebuild();
+void touched;
+void used;

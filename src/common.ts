@@ -1,5 +1,5 @@
 import { addressHint, addressNetwork, type Network } from './address.js';
-import { byId, copyWithFlash, el, flashButton, setSvg } from './dom.js';
+import { byId, copyWithFlash, el, flashButton, setSvg, wireDialog } from './dom.js';
 import { qrSvg } from './qr.js';
 import { looksSecret } from './secrets.js';
 
@@ -35,7 +35,7 @@ export function bindAddress(input: HTMLInputElement, state: HTMLElement, onChang
       setState(state, addressHint(v), 'bad');
       return onChange('', null);
     }
-    setState(state, `Valid address on the ${NET_NAME[net]}.`, 'ok');
+    setState(state, 'Looks good.', 'ok');
     onChange(v, net);
   };
   input.addEventListener('input', check);
@@ -103,6 +103,24 @@ export function bindOutput(ids: { url: string; copy: string; share: string; prev
   };
 }
 
+/** The "Advanced" dialog of a builder: opened by #adv-open, and by any "Change" link (#server-change). */
+export function bindAdvanced(): { open(): void } {
+  const d = wireDialog(byId<HTMLDialogElement>('adv-modal'), [byId('adv-open')]);
+  byId('server-change').addEventListener('click', (e) => d.open(e.currentTarget as Element));
+  return { open: () => d.open() };
+}
+
+/** Words under the result about live payment checking: one calm sentence and a "Change" link. */
+export function serverNote(network: Network, ownServer: boolean, _open: () => void): void {
+  byId('server-note-t').textContent = serverNoteText(network, ownServer);
+}
+
+export function serverNoteText(network: Network, ownServer: boolean): string {
+  if (ownServer) return 'Payments are checked with your server.';
+  if (network === 'testnet') return 'Live payment checking needs your own server. The link works without it.';
+  return 'Payments are checked with a free public service.';
+}
+
 /** Marks steps 2 and 3 usable or not (dimmed and inert) and updates the 1-2-3 progress row. */
 export function setSteps(progress: HTMLElement, steps: HTMLElement[], unlocked: boolean, done: boolean[]): void {
   for (const s of steps) {
@@ -138,7 +156,7 @@ export function clock(ms: number): string {
 /** The test-network labels at the top of a hosted page: the Demo pill (demo pages only) and a plain "not real money" tag. */
 export function netTags(network: Network, demo: boolean): HTMLElement | null {
   if (network !== 'testnet') return null;
-  return el('div', { class: 'ap-tags' }, demo ? el('span', { class: 'ap-demo' }, 'Demo') : null, el('span', { class: 'u-tag plain' }, 'Test network: not real money'));
+  return el('div', { class: 'ap-tags' }, demo ? el('span', { class: 'ap-demo' }, 'Demo') : null, el('span', { class: 'u-tag plain' }, 'Test payment: not real money'));
 }
 
 /** Text that came from whoever made the link, with the small "not verified" chip next to it. */

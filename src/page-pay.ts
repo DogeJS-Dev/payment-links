@@ -11,7 +11,8 @@ import { freeAllowed, setFreeAllowed } from './store.js';
 import { daysUntil, formatDate, formatDateTime } from './text.js';
 
 const root = byId('lk-view');
-const SERVER_NOTE = 'After you pay, the sender will see it in their wallet.';
+const SERVER_NOTE = 'After you pay, you will see it in your wallet.';
+const NO_SERVER_TEST = 'Live payment checking needs your own server, so this page cannot confirm the payment.';
 
 type Paid = { status: 'sent' | 'seen' | 'confirmed' | 'reported' | 'demo'; txid: string; koinu: bigint; at: number };
 
@@ -48,7 +49,6 @@ function render(link: PayLink): void {
   const who = link.name ? el('p', { class: 'lk-by' }, 'Requested by ', el('strong', {}, link.name), unverified('Name not verified')) : el('p', { class: 'lk-by' }, 'Requested by someone who did not give a name');
   const head = el('div', { class: 'lk-inv-head' },
     netTags(link.network, demo),
-    el('p', { class: 'u-eyebrow' }, 'Payment request'),
     el('h1', {}, link.note || 'Payment request'),
     who,
   );
@@ -82,8 +82,9 @@ function render(link: PayLink): void {
   const actions = el('div', { class: 'u-row lk-pad' });
   const receipt = el('section', { class: 'u-card lk-receipt', id: 'lk-receipt', hidden: true, 'aria-labelledby': 'rc-h' });
 
-  const card = el('section', { class: 'u-card lk-invoice', 'aria-label': 'Payment request' }, head, amountBox, details, addrBox);
-  root.append(card, el('div', { class: 'lk-paywrap' }, payHost, detect, freeNote, actions), receipt);
+  const more = el('details', { class: 'ap-where lk-details' }, el('summary', {}, 'Payment details'), details, addrBox, freeNote, el('div', { class: 'u-row lk-pad' }, reported));
+  const card = el('section', { class: 'u-card lk-invoice', 'aria-label': 'Payment request' }, head, amountBox, el('div', { class: 'lk-paywrap' }, payHost, detect, actions), more);
+  root.append(card, receipt);
 
   function showAmount(): void {
     clear(amountText);
@@ -157,7 +158,7 @@ function render(link: PayLink): void {
       return;
     }
     if (demo && !link.server) return;
-    detect.textContent = detecting ? 'This page is watching for your payment.' : SERVER_NOTE;
+    detect.textContent = detecting ? 'This page is watching for your payment.' : link.network === 'testnet' && !link.server ? NO_SERVER_TEST : SERVER_NOTE;
   }
 
   function markPaid(status: Paid['status'], d: unknown): void {
@@ -255,7 +256,6 @@ function render(link: PayLink): void {
   } else mountWidget();
 
   reported.addEventListener('click', () => markPaid('reported', {}));
-  actions.append(reported);
   if (demo) {
     const sim = new DemoSource();
     demoBtn.addEventListener('click', () => {

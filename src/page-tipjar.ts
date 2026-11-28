@@ -104,11 +104,9 @@ function render(page: TipPage): void {
 
   const card = el('section', { class: 'u-card lk-tipcard', 'data-color': page.color },
     net, head, goalBox,
-    el('h2', { class: 'lk-h2' }, 'Choose an amount'),
     chipRow,
     el('div', { class: 'lk-other' }, el('label', { for: 'lk-other', class: 'ap-sr' }, 'Other amount in DOGE'), other, otherState),
     payHost, freeNote, thanks, demoBtn ? el('div', { class: 'u-row lk-pad' }, demoBtn) : null,
-    el('p', { class: 'u-help lk-note' }, 'Check the address in the payment window before you tip.'),
   );
   root.append(card, recentBox);
   root.setAttribute('data-color', page.color);
@@ -156,7 +154,7 @@ function render(page: TipPage): void {
       goalBox.append(
         el('p', { class: 'lk-goal-t' }, el('strong', {}, `${capped ? 'At least ' : ''}${formatDoge(raised)} DOGE`), ` raised so far of ${formatDoge(page.goal)} DOGE`),
         bar,
-        el('p', { class: 'u-help' }, `${pct}% of the goal. Source: ${label}, ${clock(at)}${page.since ? ', counted from the day this page was made' : ''}.`),
+        el('p', { class: 'u-help' }, `${pct}% of the goal · ${label}, ${clock(at)}`),
       );
       goalBox.hidden = false;
     } else goalBox.hidden = true;
@@ -167,7 +165,7 @@ function render(page: TipPage): void {
       for (const t of recent) {
         list.append(el('li', {}, el('strong', {}, `${formatDoge(t.koinu)} DOGE`), el('span', { class: 'u-help' }, t.time === undefined ? 'just now (not confirmed yet)' : formatAgo(t.time * 1000, Date.now()))));
       }
-      recentBox.append(el('h2', { class: 'lk-h2' }, 'Recent tips'), list, el('p', { class: 'u-help' }, `Amounts and times only. Source: ${label}, ${clock(at)}.`));
+      recentBox.append(el('h2', { class: 'lk-h2' }, 'Recent tips'), list, el('p', { class: 'u-help' }, `${label}, ${clock(at)}`));
       recentBox.hidden = false;
     } else recentBox.hidden = true;
   }
@@ -208,8 +206,10 @@ function render(page: TipPage): void {
         if (w) w.removeAttribute('api');
         drawFreeNote();
       }, extra));
+    } else if (!page.server && page.network === 'testnet' && !demo) {
+      freeNote.append(el('p', { class: 'u-help', id: 'lk-no-server' }, 'Live tip counting needs your own server, so this page shows no progress.'));
     } else if (!page.server && page.network === 'mainnet' && !freeAllowed()) {
-      freeNote.append(el('p', { class: 'u-help', id: 'lk-free-off' }, 'The goal and recent tips are read with the free public service, which is off. ', el('button', { type: 'button', class: 'u-btn alt sm', id: 'lk-free-on', onclick: () => {
+      freeNote.append(el('p', { class: 'u-help', id: 'lk-free-off' }, 'The goal and recent tips need the free public service, which is off. ', el('button', { type: 'button', class: 'u-btn alt sm', id: 'lk-free-on', onclick: () => {
         setFreeAllowed(true);
         void connect();
       } }, 'Turn it on')));

@@ -427,3 +427,14 @@ describe('misc', () => {
     expect(await findServer('testnet', 'https://a.example.org', () => main)).toEqual({ ok: false, reason: 'wrong-network' });
   });
 });
+
+import { serverNoteText } from '../src/common.js';
+describe('serverNoteText', () => {
+  it('says one calm sentence about live checking on the test network', () => {
+    expect(serverNoteText('testnet', false)).toBe('Live payment checking needs your own server. The link works without it.');
+  });
+  it('names the free service on the main network and your server when set', () => {
+    expect(serverNoteText('mainnet', false)).toContain('free public service');
+    expect(serverNoteText('mainnet', true)).toContain('your server');
+  });
+});
