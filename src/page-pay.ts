@@ -24,7 +24,7 @@ function invalid(empty: boolean): void {
       el('p', { class: 'u-lead' }, empty
         ? 'This page shows a payment request. Open it from the link you were sent.'
         : 'It may have been cut short when it was copied. Nothing from it was used. Ask the sender for a new link.'),
-      el('p', { class: 'u-row lk-pad' }, el('a', { class: 'u-btn alt', href: '../link/' }, 'Make your own payment link')),
+      el('p', { class: 'u-row lk-pad' }, el('a', { class: 'u-btn alt', href: '../link/app/' }, 'Make your own payment link')),
     ),
   );
 }
@@ -35,7 +35,7 @@ function row(label: string, value: Node | string, cls = ''): HTMLElement {
 
 function render(link: PayLink): void {
   clear(root);
-  const demo = link.network === 'testnet' && link.address === DEMO_ADDRESS;
+  const demo = false; // no simulated payments on the live page (links made by the old demo button open as ordinary test links)
   const fiat = link.amount.kind === 'fiat' ? link.amount : null;
   let koinu: bigint | null = link.amount.kind === 'doge' ? link.amount.koinu : null;
   let quote: Quote | null = null;

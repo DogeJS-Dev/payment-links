@@ -6,7 +6,6 @@ import { byId, clear, copyWithFlash, el, setSvg, wireDialog } from './dom.js';
 import { formatDoge, parseDogeAmount } from './money.js';
 import { qrSvg } from './qr.js';
 import { validateServerUrl } from './server.js';
-import { DEMO_ADDRESS } from './source.js';
 import { browserStorage, LinkStore, newId, type SavedLink } from './store.js';
 import { LIMITS } from './text.js';
 
@@ -158,7 +157,7 @@ function rebuild(): void {
   }
   const url = `${SITE}/t/#${fragment}`;
   current = { page, fragment, url };
-  out.set(url, `../t/#${fragment}`, title, `Tip ${title} in DOGE`);
+  out.set(url, `../../t/#${fragment}`, title, `Tip ${title} in DOGE`);
   renderEmbed();
   renderPoster();
   createBtn.disabled = false;
@@ -228,7 +227,7 @@ function renderMine(): void {
     host.append(
       el('li', { class: 'lk-mine-item' },
         el('div', { class: 'lk-mine-t' }, el('strong', {}, it.title), el('span', { class: 'u-help' }, new Date(it.created).toLocaleDateString())),
-        el('div', { class: 'u-row' }, copy, el('a', { class: 'u-btn alt sm', href: `../t/#${it.fragment}`, target: '_blank', rel: 'noopener' }, 'Open'), del),
+        el('div', { class: 'u-row' }, copy, el('a', { class: 'u-btn alt sm', href: `../../t/#${it.fragment}`, target: '_blank', rel: 'noopener' }, 'Open'), del),
       ),
     );
   }
@@ -259,22 +258,6 @@ byId('print-poster').addEventListener('click', () => {
   window.print();
 });
 window.addEventListener('afterprint', () => document.body.classList.remove('lk-print-poster'));
-
-byId('demo').addEventListener('click', () => {
-  f.addr.value = DEMO_ADDRESS;
-  f.title.value = 'Coffee fund (demo)';
-  f.message.value = 'Thank you for keeping the lights on and the coffee hot.';
-  f.goal.value = '1000';
-  f.chips[0].value = '5';
-  f.chips[1].value = '10';
-  f.chips[2].value = '50';
-  initialEdited = false;
-  f.addr.dispatchEvent(new Event('input'));
-  pickColor('green', false);
-  shown = true;
-  rebuild();
-  result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-});
 
 createBtn.addEventListener('click', () => {
   if (!current) return;

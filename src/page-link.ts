@@ -1,11 +1,10 @@
 // /link/ : the payment link and invoice builder.
 import { type Network } from './address.js';
-import { bindAddress, bindOutput, bindAdvanced, isoInDays, serverNote, setState, SITE } from './common.js';
+import { bindAddress, bindOutput, bindAdvanced, serverNote, setState, SITE } from './common.js';
 import { cleanLinkText, encodePayLink, MAX_FRAGMENT, type Amount, type PayLink } from './codec.js';
 import { byId, clear, copyWithFlash, el, wireDialog } from './dom.js';
 import { FIAT, formatDoge, formatFiat, isFiat, parseDogeAmount, parseFiatAmount } from './money.js';
 import { validateServerUrl } from './server.js';
-import { DEMO_ADDRESS } from './source.js';
 import { browserStorage, LinkStore, newId, type SavedLink } from './store.js';
 
 import { formatDate, isIsoDate, LIMITS } from './text.js';
@@ -116,7 +115,7 @@ function rebuild(): void {
   }
   const url = `${SITE}/p/#${fragment}`;
   current = { link, fragment, url };
-  out.set(url, `../p/#${fragment}`, 'Payment request', link.note ? `Payment request: ${link.note}` : 'Payment request');
+  out.set(url, `../../p/#${fragment}`, 'Payment request', link.note ? `Payment request: ${link.note}` : 'Payment request');
   createBtn.disabled = false;
   result.hidden = !shown;
   serverNote(network as Network, !!server, adv.open);
@@ -149,7 +148,7 @@ function renderMine(): void {
     host.append(
       el('li', { class: 'lk-mine-item' },
         el('div', { class: 'lk-mine-t' }, el('strong', {}, it.title), el('span', { class: 'u-help' }, new Date(it.created).toLocaleDateString())),
-        el('div', { class: 'u-row' }, copy, el('a', { class: 'u-btn alt sm', href: `../p/#${it.fragment}`, target: '_blank', rel: 'noopener' }, 'Open'), del),
+        el('div', { class: 'u-row' }, copy, el('a', { class: 'u-btn alt sm', href: `../../p/#${it.fragment}`, target: '_blank', rel: 'noopener' }, 'Open'), del),
       ),
     );
   }
@@ -172,24 +171,6 @@ createBtn.addEventListener('click', () => {
 });
 void mine;
 for (const c of FIAT) f.currency.append(el('option', { value: c }, c));
-
-/* Demo: a testnet example */
-byId('demo').addEventListener('click', () => {
-  f.addr.value = DEMO_ADDRESS;
-  f.amount.value = '20';
-  f.currency.value = 'DOGE';
-  f.note.value = 'Logo design (demo)';
-  f.invoice.value = 'INV-001';
-  f.name.value = "Sam's Bakery";
-  f.due.value = isoInDays(14);
-  shown = false;
-  f.addr.dispatchEvent(new Event('input'));
-  touched = true;
-  rebuild();
-  shown = true;
-  rebuild();
-  result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-});
 
 renderMine();
 rebuild();

@@ -16,14 +16,14 @@ function invalid(empty: boolean): void {
     el('div', { class: 'u-card lk-invalid', role: 'alert' },
       el('h1', {}, empty ? 'Open a tip page link' : 'This page link is not valid'),
       el('p', { class: 'u-lead' }, empty ? 'This page shows a tip jar. Open it from the link you were sent.' : 'It may have been cut short when it was copied. Nothing from it was used. Ask the sender for a new link.'),
-      el('p', { class: 'u-row lk-pad' }, el('a', { class: 'u-btn alt', href: '../tip/' }, 'Make your own tip page')),
+      el('p', { class: 'u-row lk-pad' }, el('a', { class: 'u-btn alt', href: '../tip/app/' }, 'Make your own tip page')),
     ),
   );
 }
 
 function render(page: TipPage): void {
   clear(root);
-  const demo = page.network === 'testnet' && page.address === DEMO_ADDRESS && !page.server;
+  const demo = false; // no simulated tips on the live page (pages made by the old demo button open as ordinary test pages)
   let koinu: bigint | null = page.chips[1];
   let custom = false;
   let apiUrl = '';
