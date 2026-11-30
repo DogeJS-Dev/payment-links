@@ -1,7 +1,7 @@
 // /t/ : the hosted tip jar and donation page. Everything from the link is shown as text, never as markup.
 import { clock, formatAgo, netTags, unverified } from './common.js';
 import { decodeTipPage, type TipPage } from './codec.js';
-import { byId, clear, el } from './dom.js';
+import { byId, clear, copyWithFlash, el, flashButton } from './dom.js';
 import { dogeAttr, formatDoge, goalPercent, parseDogeAmount } from './money.js';
 import { DEMO_ADDRESS, DemoSource, findServer, FREE_POLL_SECONDS, FREE_REFRESH_MS, FREE_TX_LIMIT, publicSource, sumTips, tipsTo, TX_LIMIT, type Source, type Tip } from './source.js';
 import { isPublicService, pausedText, rateLimited } from '../shared/public-service.js';
@@ -99,7 +99,20 @@ function render(page: TipPage): void {
     sync();
   });
   const payHost = el('div', { class: 'lk-tip-pay' });
-  const thanks = el('p', { class: 'u-ok lk-thanks', role: 'status', 'aria-live': 'polite', hidden: true }, 'Thank you for the tip!');
+  const shareBtn = el('button', { type: 'button', class: 'u-btn alt sm' }, typeof navigator.share === 'function' ? 'Share this page' : 'Copy page link');
+  shareBtn.addEventListener('click', async () => {
+    const url = location.href;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: page.title, text: `Tip ${page.title} in DOGE`, url });
+      } catch (e) {
+        if (!(e instanceof DOMException && e.name === 'AbortError')) flashButton(shareBtn, 'Could not share', false);
+      }
+    } else await copyWithFlash(shareBtn, url);
+  });
+  const thanks = el('div', { class: 'u-ok lk-thanks', role: 'status', 'aria-live': 'polite', hidden: true },
+    el('p', { class: 'lk-thanks-t' }, 'Thank you! Your tip is on its way.'),
+    el('p', { class: 'u-help' }, 'Know someone who would like to chip in too?'), shareBtn);
   const demoBtn = demo ? el('button', { type: 'button', class: 'u-btn alt' }, 'Demo: simulate a tip') : null;
 
   const card = el('section', { class: 'u-card lk-tipcard', 'data-color': page.color },

@@ -2,6 +2,24 @@
 
 Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
 
+## 0.3.1 (2026-11-30)
+
+### Added
+- Payment link builder: when a currency amount is typed, one line says what it is in DOGE today (rate, source), from the free price service (one request, cached for a minute, only while a currency amount is being typed).
+- My links: a "Check" button on each saved link reads the free public service (or the link's own server) once, on demand, and says Paid (with the amount, confirmed or seen) or Not seen yet. Never automatic; it uses the shared request budget and says when the service is paused. Currency and open-amount links accept any payment made after the link was created and say the amount was not compared.
+- 6 tests (59 in all).
+
+## 0.3.0 (2026-11-29)
+
+### Added
+- Result card of the payment link and tip jar builders: "Open the pay page" / "Open the page", "Email it" and "Text it" (plain `mailto:` and `sms:` links; nothing is sent by us), "Download QR" (a 1024 px PNG drawn on a canvas from the same QR matrix), and "Print invoice" (A4) on payment links.
+- Printable sheets (`sheet.ts`): the invoice, and for tip jars a table tent (A6), a sign (A5) or a poster (A4), each with a large QR code. Shown only while printing; CSS in the site's `apps.css` (`.ap-sheet`, named `@page` sizes). The old tip poster markup is gone.
+- My links: "Use again" puts a saved link's values back in the form to change and make again.
+- Pay page: "Add to calendar" next to a due date (a one-day `.ics` made on the device, text escaped so it cannot add lines); "Print receipt" is now "Save receipt" (the print dialog offers PDF).
+- Tip page: after a tip, a thank-you card with "Share this page" (Web Share, or copy the link).
+- Shared additions in `shared/`: `qrPngBlob`, `downloadBlob`.
+- Tests 47 -> 52 (calendar entry and its escaping, mail and text links, saved link round trip). Link formats and storage keys are unchanged.
+
 ## 0.2.0 (2026-11-28)
 
 ### Added

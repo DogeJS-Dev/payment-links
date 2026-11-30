@@ -1,7 +1,8 @@
 // /p/ : the hosted checkout page a payment link opens. Everything from the link is shown as text, never as markup.
 import { clock, netTags, unverified } from './common.js';
 import { decodePayLink, type PayLink } from './codec.js';
-import { byId, clear, copyWithFlash, el } from './dom.js';
+import { byId, clear, copyWithFlash, downloadText, el } from './dom.js';
+import { dueIcs } from './ics.js';
 import { dogeAttr, fiatToKoinu, formatDoge, formatFiat, MIN_KOINU } from './money.js';
 import { fetchQuote, type Quote } from './rate.js';
 import { DEMO_ADDRESS, DemoSource, findServer, FREE_POLL_SECONDS, publicSource } from './source.js';
@@ -63,7 +64,12 @@ function render(link: PayLink): void {
   if (link.due) {
     const d = daysUntil(link.due, new Date());
     const rel = d < 0 ? ' (past due)' : d === 0 ? ' (today)' : d === 1 ? ' (tomorrow)' : '';
-    details.append(row('Due', formatDate(link.due) + rel));
+    const ics = dueIcs(link.due, link.note ? `Pay: ${link.note}` : 'Pay a Dogecoin request', `${link.invoice ? 'Invoice ' + link.invoice + '. ' : ''}${location.href}`);
+    const cal = el('button', { type: 'button', class: 'ap-textbtn lk-cal' }, 'Add to calendar');
+    cal.addEventListener('click', () => {
+      if (ics) downloadText('payment-due.ics', ics, 'text/calendar;charset=utf-8');
+    });
+    details.append(row('Due', el('span', {}, formatDate(link.due) + rel + ' ', cal)));
   }
 
   const copyAddr = el('button', { type: 'button', class: 'u-btn alt sm' }, 'Copy address');
@@ -203,7 +209,7 @@ function render(link: PayLink): void {
     dl.append(row('Requested by', link.name ? el('span', {}, link.name, unverified('Name not verified')) : 'Not given'));
     dl.append(row('Date', formatDateTime(p.at)));
     dl.append(row('Transaction', p.txid ? el('span', { class: 'lk-mono' }, p.txid) : 'Not available on this page'));
-    const print = el('button', { type: 'button', class: 'u-btn' }, 'Print receipt');
+    const print = el('button', { type: 'button', class: 'u-btn' }, 'Save receipt');
     print.addEventListener('click', () => {
       document.body.classList.add('lk-print-receipt');
       window.print();

@@ -2,10 +2,10 @@
 import { type Network } from './address.js';
 import { bindAddress, bindOutput, bindAdvanced, serverNote, setState, SITE } from './common.js';
 import { cleanLinkText, encodeTipPage, isInitial, MAX_FRAGMENT, MAX_GOAL_KOINU, TIP_COLORS, type TipColor, type TipPage } from './codec.js';
-import { byId, clear, copyWithFlash, el, setSvg, wireDialog } from './dom.js';
+import { byId, clear, copyWithFlash, el, wireDialog } from './dom.js';
 import { formatDoge, parseDogeAmount } from './money.js';
-import { qrSvg } from './qr.js';
 import { validateServerUrl } from './server.js';
+import { printSheet, type SheetSize } from './sheet.js';
 import { browserStorage, LinkStore, newId, type SavedLink } from './store.js';
 import { LIMITS } from './text.js';
 
@@ -159,7 +159,6 @@ function rebuild(): void {
   current = { page, fragment, url };
   out.set(url, `../../t/#${fragment}`, title, `Tip ${title} in DOGE`);
   renderEmbed();
-  renderPoster();
   createBtn.disabled = false;
   result.hidden = !shown;
   serverNote(network as Network, !!server, adv.open);
@@ -179,25 +178,6 @@ function snippet(p: TipPage): string {
 function renderEmbed(): void {
   if (!current) return;
   byId('embed-code').textContent = snippet(current.page);
-}
-
-function renderPoster(): void {
-  if (!current) return;
-  const p = current.page;
-  const host = byId('poster');
-  clear(host);
-  const qr = el('div', { class: 'lk-poster-qr' });
-  setSvg(qr, qrSvg(current.url, 'QR code to open the tip page'));
-  host.append(
-    el('p', { class: 'lk-poster-kicker' }, 'Tip in DOGE'),
-    el('h2', {}, p.title),
-    el('p', { class: 'lk-poster-msg' }, p.message),
-    qr,
-    el('p', { class: 'lk-poster-how' }, 'Scan with your phone camera to tip'),
-    el('p', { class: 'lk-poster-url' }, 'dogejs.com/t/'),
-    el('p', { class: 'lk-poster-addr' }, p.address),
-    el('p', { class: 'lk-poster-made' }, 'Made with DogeJS'),
-  );
 }
 
 function keep(): void {
@@ -253,11 +233,10 @@ byId('copy-embed').addEventListener('click', async (e) => {
 });
 byId('print-poster').addEventListener('click', () => {
   if (!current) return;
-  document.body.classList.add('lk-print-poster');
   used = true;
-  window.print();
+  const p = current.page;
+  printSheet({ kicker: 'Tip in DOGE', title: p.title, lines: p.message ? [p.message] : [], url: current.url, how: 'Scan with your phone camera to tip', host: 'dogejs.com/t/', address: p.address }, byId<HTMLSelectElement>('sheet-size').value as SheetSize);
 });
-window.addEventListener('afterprint', () => document.body.classList.remove('lk-print-poster'));
 
 createBtn.addEventListener('click', () => {
   if (!current) return;

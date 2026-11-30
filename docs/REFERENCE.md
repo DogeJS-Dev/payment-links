@@ -42,11 +42,13 @@ Named exports of `@dogejs/links` (no DOM is touched on import):
 - `codec`: `encodePayLink` / `decodePayLink` and `encodeTipPage` / `decodeTipPage`. The fragment is versioned and carries a checksum; malformed input comes back as `{ ok: false, reason }`.
 - `money`, `address`, `text`: amount parsing and formatting, address checks per network, and cleaning of the free text that a link carries (a name or note in a link is not verified, and the pages say so).
 - `rate`, `server`, `source`: the optional fiat rate, the optional payment-detection server, and tip totals. 0.2.0: without a server of its own, a main network link is checked with the free public service (BlockCypher) by default, with a one-tap "Stop checking".
+- 0.3.1: the payment link builder explains a currency amount in DOGE with the live rate (one line), and My links has an on-demand "Check" (Paid or Not seen) through the free public service within its request budget.
+- 0.3.0: the builders' result card has Open, Email it, Text it, Download QR (PNG) and, for payment links, Print invoice (A4); tip jars print an A6 table tent, A5 sign or A4 poster; My links has "Use again"; the pay page has "Add to calendar" and "Save receipt"; the tip page has a thank-you card with Share.
 - `secrets`, `store`, `qr`: a guard that refuses private keys and recovery phrases, browser storage and QR drawing.
 
 ## Status
 
-Version 0.2.0, not published to npm. Not audited. Tested with unit tests and in a headless browser against fake servers. Payment and tip detection has not been run against a real Esplora or electrs-doge server (the community servers were unreachable during development), and nothing has been run against the real Dogecoin network. Anyone who can edit a link can change its address: share links over a channel you trust and check the address on the page. The pages can fetch a fiat exchange rate from CoinGecko, use the free public service (BlockCypher, main network, built from its captured responses and never used with a real payment) and offer a short list of community servers; all are visible on the pages.
+Version 0.3.1, not published to npm. Not audited. Tested with unit tests and in a headless browser against fake servers. Payment and tip detection has not been run against a real Esplora or electrs-doge server (the community servers were unreachable during development), and nothing has been run against the real Dogecoin network. Anyone who can edit a link can change its address: share links over a channel you trust and check the address on the page. The pages can fetch a fiat exchange rate from CoinGecko, use the free public service (BlockCypher, main network, built from its captured responses and never used with a real payment) and offer a short list of community servers; all are visible on the pages.
 
 ## Licence
 

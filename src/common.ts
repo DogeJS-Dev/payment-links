@@ -1,6 +1,6 @@
 import { addressHint, addressNetwork, type Network } from './address.js';
-import { byId, copyWithFlash, el, flashButton, setSvg, wireDialog } from './dom.js';
-import { qrSvg } from './qr.js';
+import { byId, copyWithFlash, downloadBlob, el, flashButton, setSvg, wireDialog } from './dom.js';
+import { qrPngBlob, qrSvg } from './qr.js';
 import { looksSecret } from './secrets.js';
 
 /** Where made links point. Always the real site, so a link made anywhere works for the person who gets it. */
@@ -66,6 +66,9 @@ export function bindOutput(ids: { url: string; copy: string; share: string; prev
   const qr = byId(ids.qr);
   const note = byId(ids.note);
   let shareData: { title: string; text: string } = { title: '', text: '' };
+  const email = document.getElementById('send-email') as HTMLAnchorElement | null;
+  const sms = document.getElementById('send-sms') as HTMLAnchorElement | null;
+  const png = document.getElementById('qr-png');
   const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   share.hidden = !canShare;
   url.addEventListener('focus', () => url.select());
@@ -85,10 +88,21 @@ export function bindOutput(ids: { url: string; copy: string; share: string; prev
       if (!(e instanceof DOMException && e.name === 'AbortError')) flashButton(share, 'Could not share', false);
     }
   });
+  png?.addEventListener('click', async () => {
+    if (!url.value) return;
+    const blob = await qrPngBlob(url.value, 1024);
+    if (!blob) return flashButton(png, 'Could not save', false);
+    downloadBlob('dogejs-qr.png', blob);
+    flashButton(png, 'Saved', true);
+    onUse();
+  });
   return {
     set(u, previewHref, title, text) {
       url.value = u ?? '';
       shareData = { title, text };
+      for (const a of [email, sms]) if (a) (u ? a.removeAttribute('aria-disabled') : a.setAttribute('aria-disabled', 'true'));
+      if (email) email.href = u ? mailtoLink(title, text, u) : '#';
+      if (sms) sms.href = u ? smsLink(text, u) : '#';
       if (u) {
         preview.href = previewHref;
         preview.removeAttribute('aria-disabled');
@@ -101,6 +115,16 @@ export function bindOutput(ids: { url: string; copy: string; share: string; prev
       note.textContent = '';
     },
   };
+}
+
+/** mailto: link with the message prefilled. Nothing is sent by us: the person's own mail app opens. */
+export function mailtoLink(subject: string, text: string, url: string): string {
+  return `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(`${text}\n\n${url}`)}`;
+}
+
+/** sms: link with the message prefilled (the "?&body=" form works on both iPhone and Android). */
+export function smsLink(text: string, url: string): string {
+  return `sms:?&body=${encodeURIComponent(`${text} ${url}`)}`;
 }
 
 /** The "Advanced" dialog of a builder: opened by #adv-open, and by any "Change" link (#server-change). */
