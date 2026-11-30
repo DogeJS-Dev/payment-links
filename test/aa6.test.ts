@@ -37,7 +37,7 @@ describe('paidCheck', () => {
 import { findServer, setPublicSource, FREE_TX_LIMIT, type Source } from '../src/index.js';
 import { makePublicService } from '../shared/public-service.js';
 // @ts-expect-error plain JavaScript test helper without types
-import { createFakePublic, fakePubkey, p2pkhAddressOfPubkey } from '../../backends/test/fake-public.mjs';
+import { createFakePublic, fakePubkey, p2pkhAddressOfPubkey } from './vendor/fake-public.mjs';
 
 describe('My links "Check" through the free service (on demand, within the budget)', () => {
   it('one probe and one read; Paid for a funded address, Not seen for an empty one', async () => {

@@ -81,7 +81,7 @@ The package reference is in [docs/REFERENCE.md](docs/REFERENCE.md).
 
 ## Status
 
-Version 0.3.1. It is not published to npm yet. It has had no external security review. It is tested with unit tests and in a headless browser against fake servers. Payment and tip detection has not been run against a real Esplora or electrs-doge server (the community servers were unreachable during development), and nothing has been run against the real Dogecoin network. Anyone who can edit a link can change its address: share links over a channel you trust and check the address on the page. The free public service it can use for main network links (BlockCypher) is free and public, not run by DogeJS, and was built from captured responses; it has never been used with a real payment.
+Version 0.3.2. It is not published to npm yet. It has had no external security review. It is tested with unit tests and in a headless browser against fake servers. Payment and tip detection has not been run against a real Esplora or electrs-doge server (the community servers were unreachable during development), and nothing has been run against the real Dogecoin network. Anyone who can edit a link can change its address: share links over a channel you trust and check the address on the page. The free public service it can use for main network links (BlockCypher) is free and public, not run by DogeJS, and was built from captured responses; it has never been used with a real payment.
 
 ## Contributing
 

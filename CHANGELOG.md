@@ -2,6 +2,10 @@
 
 Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
 
+## 0.3.2 (2026-11-30)
+
+- Repository tests: the free-service fake is vendored for every test that uses it.
+
 ## 0.3.1 (2026-11-30)
 
 ### Added
