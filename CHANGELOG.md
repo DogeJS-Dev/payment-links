@@ -2,6 +2,16 @@
 
 Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
 
+## 0.4.0 (2026-12-01)
+
+### Added
+- My links / My pages: a link is saved as soon as it is made (before, only after Copy or Share). Each entry shows its name, amount (or goal), invoice and when it was made; QR on demand with Download QR, Share where the device can, Open, Delete with Undo, and "Paid?" (the on-demand check) for payment links. "Download list (CSV)" exports the list (created, type, name, amount, invoice, link); cells a spreadsheet would run as a formula start with an apostrophe.
+- One line under the result says how links work: a payment link can be paid as often as people like (make a new one per invoice); a tip page takes any number of tips.
+- Tip jar signs: US Letter poster and a small 55 x 85 mm card, besides A6, A5 and A4. The invoice prints on Letter paper where Letter is the norm (US, Canada, Mexico and a few more), A4 elsewhere.
+
+### Unchanged
+- Link formats, the saved list format (`dogejs.links.mine`), amounts, URIs and detection. Editing the form before a fresh link is used updates that same saved entry instead of adding another.
+
 ## 0.3.3 (2026-11-30)
 
 ### Changed (pages only; link formats, storage and payment logic unchanged)

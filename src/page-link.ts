@@ -2,8 +2,8 @@
 import { type Network } from './address.js';
 import { bindAddress, bindOutput, bindAdvanced, serverNote, setState, SITE } from './common.js';
 import { cleanLinkText, decodePayLink, encodePayLink, MAX_FRAGMENT, type Amount, type PayLink } from './codec.js';
-import { byId, clear, copyWithFlash, el, wireDialog } from './dom.js';
-import { printSheet } from './sheet.js';
+import { byId, el, wireDialog } from './dom.js';
+import { defaultPaper, printSheet } from './sheet.js';
 import { paidCheck, rateExplain } from './check.js';
 import { fetchQuote, type Quote } from './rate.js';
 import { findServer, FREE_TX_LIMIT } from './source.js';
@@ -11,6 +11,7 @@ import { freeAllowed } from './store.js';
 import { FIAT, dogeAttr, formatDoge, formatScaled, formatFiat, isFiat, parseDogeAmount, parseFiatAmount } from './money.js';
 import { validateServerUrl } from './server.js';
 import { browserStorage, LinkStore, newId, type SavedLink } from './store.js';
+import { mineList } from './mine.js';
 
 import { formatDate, isIsoDate, LIMITS } from './text.js';
 
@@ -150,49 +151,44 @@ function rebuild(): void {
   createBtn.disabled = false;
   result.hidden = !shown;
   serverNote(network as Network, !!server, adv.open);
+  if (shown && draftId && !draftUsed) keep(false);
 }
 
-function keep(): void {
+/* The link is kept in My links as soon as it is made. Changing the form before the link is used (copied, shared,
+   QR saved, printed) updates that same entry; after it is used, a change makes a new one. */
+let draftId = '';
+let draftUsed = false;
+function keep(use = true): void {
   if (!current) return;
   used = true;
-  const item: SavedLink = { id: newId(), kind: 'p', title: summary(current.link), fragment: current.fragment, created: Date.now() };
+  const id = draftId && !draftUsed ? draftId : newId();
+  const old = store.list().find((x) => x.id === id);
+  const item: SavedLink = { id, kind: 'p', title: summary(current.link), fragment: current.fragment, created: old?.created ?? Date.now() };
   const kept = store.add(item);
+  draftId = id;
+  if (use) draftUsed = true;
   renderMine();
   byId('keep-note').textContent = kept ? 'Saved in My links, on this device only.' : 'This browser would not keep it, so the list lasts until you close the page. Your link still works.';
 }
 
-function renderMine(): void {
-  const host = byId('mine-list');
-  const items = store.list().filter((x) => x.kind === 'p');
-  clear(host);
-  byId('mine-empty').hidden = items.length > 0;
-  byId('mine-warn').hidden = store.ok;
-  for (const it of items) {
-    const url = `${SITE}/p/#${it.fragment}`;
-    const copy = el('button', { type: 'button', class: 'u-btn alt sm' }, 'Copy');
-    copy.addEventListener('click', async () => copyWithFlash(copy, url));
-    const del = el('button', { type: 'button', class: 'u-btn alt sm', 'aria-label': `Delete ${it.title}` }, 'Delete');
-    del.addEventListener('click', () => {
-      store.remove(it.id);
-      renderMine();
-    });
-    const check = el('button', { type: 'button', class: 'u-btn alt sm', 'aria-label': `Check if ${it.title} was paid` }, 'Check');
-    const checkNote = el('span', { class: 'u-help lk-check', 'aria-live': 'polite' });
-    check.addEventListener('click', () => void checkPaid(it, check, checkNote));
-    const again = el('button', { type: 'button', class: 'u-btn alt sm', 'aria-label': `Use ${it.title} as a starting point` }, 'Use again');
+const renderMine = mineList({
+  store,
+  kind: 'p',
+  site: SITE,
+  rel: '../../p/',
+  noun: 'link',
+  extra: (it, note) => {
+    const check = el('button', { type: 'button', class: 'u-btn alt sm', 'aria-label': `Paid? Check ${it.title}` }, 'Paid?');
+    check.addEventListener('click', () => void checkPaid(it, check, note));
+    const again = el('button', { type: 'button', class: 'u-btn alt sm', 'aria-label': `Use again: ${it.title}` }, 'Use again');
     again.addEventListener('click', () => {
       if (!loadFragment(it.fragment)) return;
       byId<HTMLDialogElement>('mine-modal').close();
       f.amount.focus();
     });
-    host.append(
-      el('li', { class: 'lk-mine-item' },
-        el('div', { class: 'lk-mine-t' }, el('strong', {}, it.title), el('span', { class: 'u-help' }, new Date(it.created).toLocaleDateString()), checkNote),
-        el('div', { class: 'u-row' }, copy, check, again, el('a', { class: 'u-btn alt sm', href: `../../p/#${it.fragment}`, target: '_blank', rel: 'noopener' }, 'Open'), del),
-      ),
-    );
-  }
-}
+    return [check, again];
+  },
+});
 
 /** On demand only: one read through the free public service (or the link's own server) for payments after the link was made. */
 async function checkPaid(it: SavedLink, btn: HTMLButtonElement, note: HTMLElement): Promise<void> {
@@ -247,6 +243,8 @@ function loadFragment(fragment: string): boolean {
   f.due.value = l.due;
   f.server.value = l.server;
   shown = false;
+  draftId = '';
+  draftUsed = false;
   rebuild();
   byId('keep-note').textContent = '';
   return true;
@@ -271,8 +269,8 @@ function sheetFor(c: { link: PayLink; url: string }): Parameters<typeof printShe
 }
 byId('print-invoice').addEventListener('click', () => {
   if (!current) return;
-  used = true;
-  printSheet(sheetFor(current), 'a4');
+  keep();
+  printSheet(sheetFor(current), defaultPaper());
 });
 
 /* Fields */
@@ -288,6 +286,7 @@ createBtn.addEventListener('click', () => {
   if (!current) return;
   shown = true;
   result.hidden = false;
+  keep(false);
   result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 void mine;

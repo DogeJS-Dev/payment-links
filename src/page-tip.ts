@@ -2,11 +2,12 @@
 import { type Network } from './address.js';
 import { bindAddress, bindOutput, bindAdvanced, serverNote, setState, SITE } from './common.js';
 import { cleanLinkText, encodeTipPage, isInitial, MAX_FRAGMENT, MAX_GOAL_KOINU, TIP_COLORS, type TipColor, type TipPage } from './codec.js';
-import { byId, clear, copyWithFlash, el, wireDialog } from './dom.js';
+import { byId, copyWithFlash, el, wireDialog } from './dom.js';
 import { formatDoge, parseDogeAmount } from './money.js';
 import { validateServerUrl } from './server.js';
-import { printSheet, type SheetSize } from './sheet.js';
+import { defaultPaper, isSheetSize, printSheet, SHEET_SIZES, type SheetSize } from './sheet.js';
 import { browserStorage, LinkStore, newId, type SavedLink } from './store.js';
+import { mineList } from './mine.js';
 import { LIMITS } from './text.js';
 
 const store = new LinkStore(browserStorage(), 'dogejs.links.mine');
@@ -162,6 +163,7 @@ function rebuild(): void {
   createBtn.disabled = false;
   result.hidden = !shown;
   serverNote(network as Network, !!server, adv.open);
+  if (shown && draftId && !draftUsed) keep(false);
 }
 
 function esc(v: string): string {
@@ -180,38 +182,31 @@ function renderEmbed(): void {
   byId('embed-code').textContent = snippet(current.page);
 }
 
-function keep(): void {
+/* Kept in My pages as soon as it is made; see page-link.ts for the draft rule. */
+let draftId = '';
+let draftUsed = false;
+function keep(use = true): void {
   if (!current) return;
   used = true;
-  const item: SavedLink = { id: newId(), kind: 't', title: current.page.title, fragment: current.fragment, created: Date.now() };
+  const id = draftId && !draftUsed ? draftId : newId();
+  const old = store.list().find((x) => x.id === id);
+  const item: SavedLink = { id, kind: 't', title: current.page.title, fragment: current.fragment, created: old?.created ?? Date.now() };
   const kept = store.add(item);
+  draftId = id;
+  if (use) draftUsed = true;
   renderMine();
   byId('keep-note').textContent = kept ? 'Saved in My pages, on this device only.' : 'This browser would not keep it, so the list lasts until you close the page. Your link still works.';
 }
 
-function renderMine(): void {
-  const host = byId('mine-list');
-  const items = store.list().filter((x) => x.kind === 't');
-  clear(host);
-  byId('mine-empty').hidden = items.length > 0;
-  byId('mine-warn').hidden = store.ok;
-  for (const it of items) {
-    const url = `${SITE}/t/#${it.fragment}`;
-    const copy = el('button', { type: 'button', class: 'u-btn alt sm' }, 'Copy');
-    copy.addEventListener('click', async () => copyWithFlash(copy, url));
-    const del = el('button', { type: 'button', class: 'u-btn alt sm', 'aria-label': `Delete ${it.title}` }, 'Delete');
-    del.addEventListener('click', () => {
-      store.remove(it.id);
-      renderMine();
-    });
-    host.append(
-      el('li', { class: 'lk-mine-item' },
-        el('div', { class: 'lk-mine-t' }, el('strong', {}, it.title), el('span', { class: 'u-help' }, new Date(it.created).toLocaleDateString())),
-        el('div', { class: 'u-row' }, copy, el('a', { class: 'u-btn alt sm', href: `../../t/#${it.fragment}`, target: '_blank', rel: 'noopener' }, 'Open'), del),
-      ),
-    );
-  }
+const sizeOf = (v: string): SheetSize => (isSheetSize(v) ? v : 'a6');
+/* Paper sizes: the list comes from SHEET_SIZES, with the poster size for this visitor's paper first among the posters. */
+{
+  const sel = byId<HTMLSelectElement>('sheet-size');
+  const other = defaultPaper() === 'letter' ? 'a4' : 'letter';
+  sel.replaceChildren(...SHEET_SIZES.filter((s) => s.id !== other).concat(SHEET_SIZES.filter((s) => s.id === other)).map((s) => el('option', { value: s.id }, s.label)));
 }
+
+const renderMine = mineList({ store, kind: 't', site: SITE, rel: '../../t/', noun: 'page' });
 
 bindAddress(f.addr, f.addrState, (a, n) => {
   address = a;
@@ -229,19 +224,20 @@ f.initial.addEventListener('input', () => {
 byId('copy-embed').addEventListener('click', async (e) => {
   const btn = e.currentTarget as HTMLElement;
   copyWithFlash(btn, byId('embed-code').textContent ?? '');
-  used = true;
+  keep();
 });
 byId('print-poster').addEventListener('click', () => {
   if (!current) return;
-  used = true;
+  keep();
   const p = current.page;
-  printSheet({ kicker: 'Tip in DOGE', title: p.title, lines: p.message ? [p.message] : [], url: current.url, how: 'Scan with your phone camera to tip', host: 'dogejs.com/t/', address: p.address }, byId<HTMLSelectElement>('sheet-size').value as SheetSize);
+  printSheet({ kicker: 'Tip in DOGE', title: p.title, lines: p.message ? [p.message] : [], url: current.url, how: 'Scan with your phone camera to tip', host: 'dogejs.com/t/', address: p.address }, sizeOf(byId<HTMLSelectElement>('sheet-size').value));
 });
 
 createBtn.addEventListener('click', () => {
   if (!current) return;
   shown = true;
   result.hidden = false;
+  keep(false);
   result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 });
 

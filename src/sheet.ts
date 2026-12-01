@@ -2,12 +2,20 @@
 import { el, setSvg } from './dom.js';
 import { qrSvg } from './qr.js';
 
-export type SheetSize = 'a4' | 'a5' | 'a6';
+export type SheetSize = 'a4' | 'a5' | 'a6' | 'letter' | 'card';
 export const SHEET_SIZES: { id: SheetSize; label: string }[] = [
   { id: 'a6', label: 'A6 table tent' },
   { id: 'a5', label: 'A5 sign' },
   { id: 'a4', label: 'A4 poster' },
+  { id: 'letter', label: 'US Letter poster' },
+  { id: 'card', label: 'Small card (55 x 85 mm)' },
 ];
+export const isSheetSize = (v: string): v is SheetSize => SHEET_SIZES.some((s) => s.id === v);
+
+/** A4 for most of the world, US Letter where Letter paper is the norm (US, Canada, Mexico, Philippines and a few more). */
+export function defaultPaper(lang: string = typeof navigator !== 'undefined' ? navigator.language : ''): 'a4' | 'letter' {
+  return /-(US|CA|MX|PH|CL|CO|VE|PR|GT|CR|PA|DO|SV|NI|BZ)$/i.test(lang) ? 'letter' : 'a4';
+}
 
 export interface SheetContent {
   /** Small line above the title ("Invoice", "Tip in DOGE"). */
