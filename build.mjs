@@ -9,6 +9,7 @@ for (const [entry, out] of [
   ['src/page-pay.ts', 'dist/p.js'],
   ['src/page-tip.ts', 'dist/tip.js'],
   ['src/page-tipjar.ts', 'dist/t.js'],
+  ['src/page-forms.ts', 'dist/forms.js'],
 ]) {
   await build({ ...common, entryPoints: [entry], format: 'iife', outfile: out });
 }

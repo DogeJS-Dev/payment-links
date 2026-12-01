@@ -2,6 +2,25 @@
 
 Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
 
+## 0.5.0 (2026-12-01)
+
+### Added
+- `/forms.js` (built from `shared/form-kit.ts` as `dist/forms.js`): the maker form kit for every app page that uses the
+  `fx-` form system in `apps.css`. It reads the page's own message line (`.ap-state` with `u-ok`/`u-bad`) and never
+  decides validity itself: calm while typing, red with `aria-invalid` after the field is left, a tick and the short
+  address when accepted, Paste (where the browser can read the clipboard) and Scan (where it has a QR reader) inside
+  address fields, "{n} left" near maxlength, the gear's count of options set, the Form | Preview switch, drop-zone
+  highlight, and `DogeForms.toast()`. Tests: `test/forms.test.ts`.
+
+### Changed
+- Payment link and tip jar makers rebuilt on the form system: numbered sections, icons, Paste/Scan, the amount with
+  its currency joined to it (the currency moved out of Advanced into the amount field), one big main button, "More
+  options" (was "Advanced") with a count, a "Your link is ready" panel (link + Copy in one box, tiles, QR card with
+  Download QR, folding rows for embed and print on the tip jar), friendly empty My links / My pages, list items as cards.
+
+### Unchanged
+- Link formats, `/p/` and `/t/` (their bundles are byte-identical), saved lists (`dogejs.links.mine`), CSV export.
+
 ## 0.4.0 (2026-12-01)
 
 ### Added
