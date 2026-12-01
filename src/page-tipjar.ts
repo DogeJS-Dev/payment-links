@@ -46,7 +46,7 @@ function render(page: TipPage): void {
   const badge = el('span', { class: 'lk-badge', 'aria-hidden': 'true' }, page.initial || '');
   const head = el('div', { class: 'lk-tip-head' },
     page.initial ? badge : null,
-    el('div', {}, el('h1', {}, page.title), page.message ? el('p', { class: 'lk-tip-msg' }, page.message) : null, el('p', { class: 'lk-by' }, 'Written by whoever made this page', unverified('Not verified'))),
+    el('div', {}, el('h1', {}, page.title), page.message ? el('p', { class: 'lk-tip-msg' }, page.message) : null, page.message ? el('p', { class: 'lk-by' }, 'Words from the page owner', unverified('Not verified')) : null),
   );
   const net = netTags(page.network, demo);
 
@@ -57,7 +57,7 @@ function render(page: TipPage): void {
   // Amount
   const chipRow = el('div', { class: 'lk-chips', role: 'radiogroup', 'aria-label': 'Suggested amounts' });
   const chipBtns = page.chips.map((c, i) => {
-    const b = el('button', { type: 'button', role: 'radio', class: 'lk-chip', 'aria-checked': String(i === 1), tabindex: i === 1 ? '0' : '-1' }, `${formatDoge(c)} DOGE`);
+    const b = el('button', { type: 'button', role: 'radio', class: 'lk-chip', 'aria-checked': String(i === 1), tabindex: i === 1 ? '0' : '-1' }, formatDoge(c), el('span', { class: 'lk-chip-u' }, ' DOGE'));
     b.addEventListener('click', () => {
       custom = false;
       other.value = '';

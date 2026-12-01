@@ -47,7 +47,8 @@ function render(link: PayLink): void {
   let usingFree = false;
   const freeNote = el('div', { class: 'lk-free' });
 
-  const who = link.name ? el('p', { class: 'lk-by' }, 'Requested by ', el('strong', {}, link.name), unverified('Name not verified')) : el('p', { class: 'lk-by' }, 'Requested by someone who did not give a name');
+  // No name given: say nothing here (the receipt still lists "Requested by: Not given").
+  const who = link.name ? el('p', { class: 'lk-by' }, 'Requested by ', el('strong', {}, link.name), unverified('Name not verified')) : null;
   const head = el('div', { class: 'lk-inv-head' },
     netTags(link.network, demo),
     el('h1', {}, link.note || 'Payment request'),
@@ -57,7 +58,8 @@ function render(link: PayLink): void {
   const amountText = el('div', { class: 'lk-amount' });
   const rateLine = el('p', { class: 'u-help lk-rate', 'aria-live': 'polite' });
   const rateBtn = el('button', { type: 'button', class: 'ap-textbtn' }, 'Update price');
-  const amountBox = el('div', { class: 'lk-amountbox' }, amountText, rateLine);
+  // A DOGE amount is also the headline of the payment card below, so the box is hidden while that card is shown (CSS, p.css).
+  const amountBox = el('div', { class: 'lk-amountbox' + (link.amount.kind === 'doge' ? ' is-doge' : '') }, amountText, rateLine);
 
   const details = el('dl', { class: 'lk-dl' });
   if (link.invoice) details.append(row('Invoice', link.invoice));

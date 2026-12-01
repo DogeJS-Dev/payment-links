@@ -2,6 +2,13 @@
 
 Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
 
+## 0.3.3 (2026-11-30)
+
+### Changed (pages only; link formats, storage and payment logic unchanged)
+- Builder result: Preview, Email it, Text it, Download QR and Print invoice are one tidy row of small buttons with icons (they confirm with a check and "Saved"); no empty gaps under the amount or the link.
+- Pay page `/p/`: no "Requested by someone who did not give a name" line when there is no name (the receipt still says "Not given"); a DOGE amount is not shown twice above the payment card (the box returns after payment).
+- Tip page `/t/`: the "not verified" line is shown only with the owner's own message ("Words from the page owner"); amount chips stay on one line on phones.
+
 ## 0.3.2 (2026-11-30)
 
 - Repository tests: the free-service fake is vendored for every test that uses it.
