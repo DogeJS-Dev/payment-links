@@ -247,6 +247,8 @@ function loadFragment(fragment: string): boolean {
   draftUsed = false;
   rebuild();
   byId('keep-note').textContent = '';
+  // Simple mode (/forms.js) starts again at question one with these answers
+  document.dispatchEvent(new Event('fx:filled'));
   return true;
 }
 

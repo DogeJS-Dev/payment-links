@@ -2,6 +2,24 @@
 
 Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
 
+## 0.6.0 (2026-12-01)
+
+### Added
+- `shared/form-flow.ts` (in `/forms.js`): Simple | Advanced for any maker marked with `data-fx-flow`. Simple shows the
+  page's own fields one question at a time (`data-fx-step`, `data-fx-ask`, `data-fx-when`, `data-fx-choice` cards,
+  `select[data-fx-chips]`), with a green progress bar, Doge asking, Next/Back, Enter to go on, and a finish that
+  presses the page's own main button; Advanced moves a "More options" dialog's sections into the form
+  (`data-fx-inline` + `data-fx-more`) so every setting is on one page. Because both modes use the same inputs, the
+  page makes the same link either way. The mode is kept in `localStorage` (`dogejs.forms.mode`), Simple by default.
+- The form kit: a green check at the end of every typed field that is fine (with "Looks good" for screen readers),
+  a calm hint after a pause in typing, ticks on "More settings" sections.
+- `test/flow.test.ts` (17): validity states, step logic, the flow on a small page (touch-free DOM), mode storage.
+
+### Changed
+- `/link/app/` (4 steps: address, "a set amount?" cards, amount with currency chips, what it is for) and
+  `/tip/app/` (4 steps: address, title, "a goal?" cards, goal); tip sign sizes are cards. "Use again" restarts the
+  Simple steps with the link's answers. Link formats and saved lists are unchanged; `p.js` and `t.js` are unchanged.
+
 ## 0.5.0 (2026-12-01)
 
 ### Added

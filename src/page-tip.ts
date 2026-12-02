@@ -203,7 +203,7 @@ const sizeOf = (v: string): SheetSize => (isSheetSize(v) ? v : 'a6');
 {
   const sel = byId<HTMLSelectElement>('sheet-size');
   const other = defaultPaper() === 'letter' ? 'a4' : 'letter';
-  sel.replaceChildren(...SHEET_SIZES.filter((s) => s.id !== other).concat(SHEET_SIZES.filter((s) => s.id === other)).map((s) => el('option', { value: s.id }, s.label)));
+  sel.replaceChildren(...SHEET_SIZES.filter((s) => s.id !== other).concat(SHEET_SIZES.filter((s) => s.id === other)).map((s) => el('option', { value: s.id, 'data-i': s.id === 'a6' ? 'tent' : s.id === 'card' ? 'card' : 'page' }, s.label)));
 }
 
 const renderMine = mineList({ store, kind: 't', site: SITE, rel: '../../t/', noun: 'page' });
