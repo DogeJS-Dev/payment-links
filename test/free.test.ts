@@ -17,7 +17,7 @@ describe('links pages and the free public service', () => {
     setPublicSource(pub);
     try {
       const r = await findServer('mainnet', '');
-      expect(r).toMatchObject({ ok: true, url: PUBLIC_SERVICE_URL, free: true, host: 'the free public service (BlockCypher)' });
+      expect(r).toMatchObject({ ok: true, url: PUBLIC_SERVICE_URL, free: true, host: 'the free public services' });
       // Probe: GET / (network and tip) and Blockchair's /stats for the cross-check.
       expect(fake.state.counts).toEqual({ blockcypher: 1, blockchair: 1 });
       const addr = p2pkhAddressOfPubkey(fakePubkey('tipjar'));

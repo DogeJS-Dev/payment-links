@@ -92,7 +92,7 @@ export async function findServer(network: Network, own: string, make: (url: stri
       const s = make(url);
       await assertNetwork(s as never, network);
       await s.getTipHeight();
-      return { ok: true, source: s, url, host: isPublicService(url) ? 'the free public service (BlockCypher)' : hostOf(url), free: isPublicService(url) };
+      return { ok: true, source: s, url, host: isPublicService(url) ? 'the free public services' : hostOf(url), free: isPublicService(url) };
     } catch (e) {
       if (isBackendError(e) && e.code === 'WRONG_NETWORK') wrong = true;
       if (isBackendError(e) && e.code === 'RATE_LIMITED') paused = e.retryAt ?? Date.now() + 60_000;
