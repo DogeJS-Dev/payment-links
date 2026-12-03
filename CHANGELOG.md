@@ -2,6 +2,18 @@
 
 Nothing has been published to npm yet, so 0.1.0 is not a published release. The date is when the first version was built.
 
+## 0.7.0 (2026-12-02)
+
+### Changed (tip pages /t/ and pay pages /p/)
+
+- The grey "Not verified" label is gone. A page whose address is on the public verified list
+  (https://github.com/DogeJS-Dev/verified) shows a green **Verified** badge with the website or profile that claimed
+  the address. Other pages show a "Why not verified?" link that opens a short explanation: the page is safe to use,
+  the money goes straight to the address shown, and verified only means the owner listed the address in public.
+- The page is matched by its address, never by the name typed into the link. The whole list is fetched (from GitHub,
+  with the website's copy as the fallback), so the page's address is not sent anywhere to check it.
+- A receipt now says "(verified: site)" or "(name as given)" after the requester's name.
+
 ## 0.6.0 (2026-12-01)
 
 ### Added

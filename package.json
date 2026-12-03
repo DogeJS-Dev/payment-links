@@ -1,6 +1,6 @@
 {
   "name": "@dogejs/links",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Dogecoin payment links, pay pages, tip pages and tip jars: the whole request lives in the link, no server and no account. Static files only.",
   "keywords": [
     "dogecoin",

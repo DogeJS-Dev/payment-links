@@ -1,11 +1,12 @@
 // /t/ : the hosted tip jar and donation page. Everything from the link is shown as text, never as markup.
-import { clock, formatAgo, netTags, unverified } from './common.js';
+import { clock, formatAgo, netTags } from './common.js';
 import { decodeTipPage, type TipPage } from './codec.js';
 import { byId, clear, copyWithFlash, el, flashButton } from './dom.js';
 import { dogeAttr, formatDoge, goalPercent, parseDogeAmount } from './money.js';
 import { DEMO_ADDRESS, DemoSource, findServer, FREE_POLL_SECONDS, FREE_REFRESH_MS, FREE_TX_LIMIT, publicSource, sumTips, tipsTo, TX_LIMIT, type Source, type Tip } from './source.js';
 import { isPublicService, pausedText, rateLimited } from '../shared/public-service.js';
 import { publicServiceNotice } from '../shared/server-ui.js';
+import { trustBadge } from '../shared/verified-ui.js';
 import { freeAllowed, setFreeAllowed } from './store.js';
 
 const root = byId('lk-view');
@@ -43,10 +44,16 @@ function render(page: TipPage): void {
     for (const [k, ago] of seed.slice().reverse()) sim.pay(DEMO_ADDRESS, k, now - ago);
   }
 
+  // Who is behind the page: a green Verified badge when the address is on the public list, else "Why not verified?".
+  const byText = el('span', { class: 'lk-by-t' }, page.message ? 'Words from the page owner' : 'Made by the page owner');
+  const by = el('p', { class: 'lk-by ap-trust-line' }, byText, trustBadge(page.address, page.network === 'mainnet', { act: 'tip', howUrl: '../verified/', listUrl: '../verified/list.json' }, (e) => {
+    if (e) byText.remove();
+  }));
+  if (page.network !== 'mainnet') by.hidden = true;
   const badge = el('span', { class: 'lk-badge', 'aria-hidden': 'true' }, page.initial || '');
   const head = el('div', { class: 'lk-tip-head' },
     page.initial ? badge : null,
-    el('div', {}, el('h1', {}, page.title), page.message ? el('p', { class: 'lk-tip-msg' }, page.message) : null, page.message ? el('p', { class: 'lk-by' }, 'Words from the page owner', unverified('Not verified')) : null),
+    el('div', {}, el('h1', {}, page.title), page.message ? el('p', { class: 'lk-tip-msg' }, page.message) : null, by),
   );
   const net = netTags(page.network, demo);
 

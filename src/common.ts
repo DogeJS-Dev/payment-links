@@ -182,8 +182,3 @@ export function netTags(network: Network, demo: boolean): HTMLElement | null {
   if (network !== 'testnet') return null;
   return el('div', { class: 'ap-tags' }, demo ? el('span', { class: 'ap-demo' }, 'Demo') : null, el('span', { class: 'u-tag plain' }, 'Test payment: not real money'));
 }
-
-/** Text that came from whoever made the link, with the small "not verified" chip next to it. */
-export function unverified(label: string): HTMLElement {
-  return el('span', { class: 'ap-unverified' }, label);
-}

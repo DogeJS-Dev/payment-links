@@ -1,5 +1,7 @@
 // /p/ : the hosted checkout page a payment link opens. Everything from the link is shown as text, never as markup.
-import { clock, netTags, unverified } from './common.js';
+import { clock, netTags } from './common.js';
+import { trustBadge } from '../shared/verified-ui.js';
+import { ownerLabel, type VerifiedEntry } from '../shared/verified.js';
 import { decodePayLink, type PayLink } from './codec.js';
 import { byId, clear, copyWithFlash, downloadText, el } from './dom.js';
 import { dueIcs } from './ics.js';
@@ -48,7 +50,14 @@ function render(link: PayLink): void {
   const freeNote = el('div', { class: 'lk-free' });
 
   // No name given: say nothing here (the receipt still lists "Requested by: Not given").
-  const who = link.name ? el('p', { class: 'lk-by' }, 'Requested by ', el('strong', {}, link.name), unverified('Name not verified')) : null;
+  // Who is asking: the name from the link, with a green Verified badge when the address is on the public list.
+  let listed: VerifiedEntry | null = null;
+  const who = el('p', { class: 'lk-by ap-trust-line' }, link.name ? 'Requested by ' : null, link.name ? el('strong', {}, link.name) : null, link.name ? ' ' : null,
+    trustBadge(link.address, link.network === 'mainnet', { act: 'payment', howUrl: '../verified/', listUrl: '../verified/list.json' }, (e) => {
+      listed = e;
+      who.hidden = !e && !link.name;
+    }));
+  who.hidden = !link.name;
   const head = el('div', { class: 'lk-inv-head' },
     netTags(link.network, demo),
     el('h1', {}, link.note || 'Payment request'),
@@ -208,7 +217,8 @@ function render(link: PayLink): void {
     dl.append(row('Paid to', el('span', { class: 'lk-mono' }, link.address)));
     if (link.note) dl.append(row('For', link.note));
     if (link.invoice) dl.append(row('Invoice', link.invoice));
-    dl.append(row('Requested by', link.name ? el('span', {}, link.name, unverified('Name not verified')) : 'Not given'));
+    const owner = listed as VerifiedEntry | null;
+    dl.append(row('Requested by', owner ? `${link.name || owner.name} (verified: ${ownerLabel(owner.url)})` : link.name ? `${link.name} (name as given)` : 'Not given'));
     dl.append(row('Date', formatDateTime(p.at)));
     dl.append(row('Transaction', p.txid ? el('span', { class: 'lk-mono' }, p.txid) : 'Not available on this page'));
     const print = el('button', { type: 'button', class: 'u-btn' }, 'Save receipt');

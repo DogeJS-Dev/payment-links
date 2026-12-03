@@ -266,7 +266,7 @@ function sheetFor(c: { link: PayLink; url: string }): Parameters<typeof printShe
     how: 'Scan to pay with a Dogecoin wallet, or open the link',
     host: 'dogejs.com/p/',
     address: l.address,
-    foot: l.name ? 'Made with DogeJS. The sender name is as given and is not verified.' : 'Made with DogeJS',
+    foot: l.name ? 'Made with DogeJS. The sender name is as the sender gave it.' : 'Made with DogeJS',
   };
 }
 byId('print-invoice').addEventListener('click', () => {
